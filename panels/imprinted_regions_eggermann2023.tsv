@@ -1,0 +1,13 @@
+# Imprinted regions with a uniparental-disomy (UPD) mechanism listed in Table 1 of: Eggermann T, et al. Imprinting
+# disorders. Nat Rev Dis Primers. 2023;9(1):33. PMID 37386011; doi:10.1038/s41572-023-00443-4.
+# Retrieved 2026-11-19 from https://www.nature.com/articles/s41572-023-00443-4/tables/1 (Table 1).
+# band_prefixes are matched against UCSC hg38 cytoBand names on the same chromosome ('*' = whole chromosome).
+# 8q24.3 (KCNK9) is omitted: Table 1 lists only SNVs there, no UPD. Region names only; no diagnosis is implied.
+region	chrom	band_prefixes	loci_dmrs	upd_types_in_source
+6q24	chr6	q24	PLAGL1:alt-TSS-DMR	upd(6)pat
+chr7	chr7	*	whole chromosome 7	upd(7)mat
+11p15.5	chr11	p15.5	H19/IGF2:IG-DMR; KCNQ1OT1:TSS-DMR	upd(11p15)pat; upd(11p15)mat
+14q32	chr14	q32	MEG3/DLK1:IG-DMR	upd(14)mat; upd(14)pat
+15q11-q13	chr15	q11,q12,q13	SNURF:TSS-DMR	upd(15)mat; upd(15)pat
+20q13 (GNAS)	chr20	q13	GNAS DMRs (incl. GNAS A/B:TSS-DMR)	upd(20q13)pat
+chr20	chr20	*	whole chromosome 20	upd(20)mat

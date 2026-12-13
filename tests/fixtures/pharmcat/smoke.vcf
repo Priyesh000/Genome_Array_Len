@@ -1,0 +1,7 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr10,length=133797422>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	SMOKE
+chr10	94761900	.	C	T	.	PASS	.	GT	0/0
+chr10	94781859	.	G	A	.	PASS	.	GT	0/1
+chr10	94842866	.	A	G	.	PASS	.	GT	0/0

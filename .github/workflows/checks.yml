@@ -1,0 +1,23 @@
+name: Synthetic checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          curl -fsSL https://github.com/nextflow-io/nextflow/releases/download/v25.10.2/nextflow-25.10.2-dist -o "$RUNNER_TEMP/nextflow"
+          chmod 755 "$RUNNER_TEMP/nextflow"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: make test
