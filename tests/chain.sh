@@ -29,6 +29,9 @@ def read(name):
 assert read("analysis/clinvar_summary.json")["matched_alleles"] == 40
 assert read("analysis/conversion_qc.json")["sample_id"] == "SYNTHETIC_CANARY"
 assert read("supplemental/trio_qc.json")["mode"] == "trio"
+review = read("supplemental/tertiary_review.json")
+assert review["ranked_variants"] == 40 and review["ranked_genes"] == 2
+assert review["tiers"] == {"P/LP": 2, "benign": 38}
 inputs = read("supplemental/deeper_provenance.json")["inputs"]
 for name in ["clinvar_matches.tsv", "genotypes.grch38.vcf"]:
     assert inputs[name]["sha256"] == hashlib.sha256(Path("analysis", name).read_bytes()).hexdigest()

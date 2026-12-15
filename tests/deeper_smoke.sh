@@ -12,7 +12,7 @@ cd -- "$fixture"
 mkdir -p pipeline/panels pipeline/scripts child mother father previous analysis
 cp "$project/panels/evidence.json" pipeline/panels/
 cp "$project"/deeper_{analysis.nf,nextflow.config} pipeline/
-cp "$project"/scripts/{acmg_sf_tag,analyze_compound_hets,annotate_clinvar,assay_coverage,clinvar_delta,convert_to_vcf,rare_call_qc,roh_upd,sex_check,trio_analysis,validate_build}.py pipeline/scripts/
+cp "$project"/scripts/{acmg_sf_tag,analyze_compound_hets,annotate_clinvar,assay_coverage,clinvar_delta,convert_to_vcf,rare_call_qc,tertiary_review,roh_upd,sex_check,trio_analysis,validate_build}.py pipeline/scripts/
 cp "$project/scripts/assay_coverage_context.md" pipeline/scripts/
 
 cp "$project/scripts/rank_neurodevelopment.py" pipeline/scripts/
@@ -38,7 +38,8 @@ from pathlib import Path
 base = set("""sex_check.json sex_check.md compound_het_candidates.tsv compound_het_summary.json
 neurodevelopment_ranked_variants.tsv neurodevelopment_ranking_summary.json rare_call_qc.json rare_call_qc.md
 rare_call_qc_sites.tsv roh_segments.tsv roh_upd.json roh_upd.md clinvar_matches.acmg_sf.tsv acmg_sf_summary.json
-acmg_sf_summary.md assay_coverage.tsv assay_coverage.json assay_coverage.md""".split())
+acmg_sf_summary.md ranked_variants.tsv ranked_genes.tsv tertiary_review.json tertiary_review.md
+assay_coverage.tsv assay_coverage.json assay_coverage.md""".split())
 extra = set("""clinvar_delta.tsv clinvar_delta.json clinvar_delta.md trio_qc.json trio_qc.md
 trio_plp_homozygous.tsv trio_compound_het_phase.tsv trio_upd_by_chromosome.tsv child.full_qc.json""".split())
 for role in ("mother", "father"):
@@ -48,6 +49,9 @@ for name, trio in [("baseline", False), ("family", True)]:
     root = Path(name)
     ranking = json.loads((root / "neurodevelopment_ranking_summary.json").read_text())
     assert ranking["ranked_rows"] == (2 if trio else 0)
+    review = json.loads((root / "tertiary_review.json").read_text())
+    assert (review["ranked_variants"], review["ranked_genes"], review["tiers"]) == (2, 1, {"P/LP": 2})
+    assert review["pair_statuses"] == {"unphased_candidate": 1}
     published = base | (extra if trio else set())
     expected = published | set("""deeper_provenance.json deeper_nextflow_trace.tsv
                                   deeper_nextflow_report.html deeper_nextflow_timeline.html""".split())
@@ -55,7 +59,7 @@ for name, trio in [("baseline", False), ("family", True)]:
     manifest = json.loads((root / "deeper_provenance.json").read_text())
     assert manifest["optional_steps"] == dict(clinvar_delta=trio, trio="trio" if trio else None)
     workflow_files = set("""deeper_analysis.nf deeper_nextflow.config analyze_compound_hets.py annotate_clinvar.py
-                         rank_neurodevelopment.py rare_call_qc.py sex_check.py roh_upd.py acmg_sf_tag.py
+                         rank_neurodevelopment.py tertiary_review.py rare_call_qc.py sex_check.py roh_upd.py acmg_sf_tag.py
                          assay_coverage.py assay_coverage_context.md""".split())
     if trio:
         workflow_files.update("clinvar_delta.py validate_build.py convert_to_vcf.py trio_analysis.py".split())

@@ -39,6 +39,28 @@ process RANK_NEURODEVELOPMENT {
     '''
 }
 
+process TERTIARY_REVIEW {
+    publishDir params.outdir, mode: 'copy', overwrite: true
+
+    input:
+    path 'clinvar_matches.acmg_sf.tsv'
+    path 'rare_call_qc_sites.tsv'
+    path 'rare_call_qc.json'
+    path 'assay_coverage.tsv'
+    path 'compound_het_candidates.tsv'
+    path 'roh_segments.tsv'
+    path 'tertiary_review.py'
+
+    output:
+    tuple path('ranked_variants.tsv'), path('ranked_genes.tsv'),
+          path('tertiary_review.json'), path('tertiary_review.md')
+
+    script:
+    '''
+    python3 tertiary_review.py
+    '''
+}
+
 process RARE_CALL_QC {
     publishDir params.outdir, mode: 'copy', overwrite: true
 
@@ -415,11 +437,16 @@ workflow {
     ASSAY_COVERAGE(clinvar, genotypes, matches, acmg, evidence, scriptFile('assay_coverage_context.md'),
         scriptFile('assay_coverage.py'))
 
+    TERTIARY_REVIEW(ACMG_SF_TAG.out.map { tsv, json, md -> tsv },
+        RARE_CALL_QC.out.sites, RARE_CALL_QC.out.summary,
+        ASSAY_COVERAGE.out.map { tsv, json, md -> tsv }, SCREEN_COMPOUND_HETS.out.candidates,
+        ROH_UPD.out.map { tsv, json, md -> tsv }, scriptFile('tertiary_review.py'))
+
     def outputs = SEX_CHECK.out.checks.map { role, json -> json }.mix(SEX_CHECK.out.reports,
         SCREEN_COMPOUND_HETS.out.candidates, SCREEN_COMPOUND_HETS.out.summary,
         RANK_NEURODEVELOPMENT.out.variants, RANK_NEURODEVELOPMENT.out.summary,
         RARE_CALL_QC.out.summary, RARE_CALL_QC.out.sites, RARE_CALL_QC.out.report,
-        ROH_UPD.out, ACMG_SF_TAG.out, ASSAY_COVERAGE.out)
+        ROH_UPD.out, ACMG_SF_TAG.out, ASSAY_COVERAGE.out, TERTIARY_REVIEW.out)
     if (params.previous_matches) {
         def old = register('previous_clinvar_matches.tsv', params.previous_matches)
         def prevSummary = params.previous_summary ? register('previous_summary.json', params.previous_summary) : []

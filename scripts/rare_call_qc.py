@@ -111,8 +111,8 @@ def calibration(calls, alleles, sex):
             if copies:
                 b["expected_hom_given_carried"] += p / (2 - p)
             b["observed_hom"] += copies == 2
-    order = [bin_label((lo + hi) / 2 if hi < 1 else 0.75) for lo, hi in zip(BINS, BINS[1:])]
-    tidy = lambda d: [dict(af_bin=k, **{f: round(v, 3) if isinstance(v, float) else v
+    order = {bin_label((lo + hi) / 2): min(hi, 1) for lo, hi in zip(BINS, BINS[1:])}
+    tidy = lambda d: [dict(af_bin=k, af_upper=order[k], **{f: round(v, 3) if isinstance(v, float) else v
                                         for f, v in d[k].items()}) for k in order if k in d]
     return {"diploid": tidy(diploid), "hemizygous": tidy(hemi),
             "male_nonpar_heterozygous_calls_skipped": male_x_het}
@@ -173,6 +173,8 @@ def site_rows(matches_path, calls, alleles, status, index, sex):
                 continue
             seen.add(key)
             g = alleles.get(key, {})
+            if g and g["ref"] != m["ref"]:
+                raise ValueError("gnomAD REF mismatch for a matched allele")
             kind = region(m["chrom"], int(m["pos"]), sex)
             categories = set(m["categories"].split("|"))
             row = {
@@ -258,8 +260,8 @@ def run(genotypes, gnomad, matches, outdir, sex):
         "plp_sites": [s for s in sites if s["plp"]],
     }
     with open(outdir / "rare_call_qc_sites.tsv", "w", encoding="utf-8", newline="") as handle:
-        fields = [f for f in sites[0] if f not in ("local_het_fraction", "local_markers",
-                                                    "het_free_span_kb", "het_free_markers")]
+        fields = ("gene chrom pos ref alt gt categories plp clinvar_variation_id copy_model palindromic "
+                  "gnomad_status gnomad_filter gnomad_ac gnomad_an gnomad_af gnomad_nhomalt gnomad_af_xy").split()
         writer = csv.DictWriter(handle, fields, delimiter="\t", extrasaction="ignore")
         writer.writeheader()
         writer.writerows(sites)

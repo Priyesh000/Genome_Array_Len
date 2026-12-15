@@ -42,8 +42,9 @@ flowchart TD
   G --> H[Panel and coverage checks]
   G --> I[Rare-call and homozygosity checks]
   G --> J[Optional family and release comparisons]
-  H --> K[Private reports and provenance]
-  I --> K
+  H --> L[Variant and gene ranking]
+  I --> L
+  L --> K[Private reports and provenance]
   J --> K
 ```
 
@@ -134,6 +135,17 @@ nextflow -C "$ARRAYLENS/deeper_nextflow.config" run "$ARRAYLENS/deeper_analysis.
 * Optional PharmCAT and imputation require separate external software and reference panels. See `scripts/setup_pharmcat.py --help`, `scripts/fetch_imputation_panel.py --help` via Python and [configuration](deeper_nextflow.config). Both features default off.
 
 Reference preparation can require network access. Use fetch_clinvar.py and fetch_cytoband.py separately before offline work. The optional gnomAD fetcher requires pysam with remote support. Its requests disclose marker regions to a third party. Use a public chip design in the four-column format with dummy calls or supply a precomputed local table. Never run online fetchers against private exports.
+
+### Variant and gene ranking
+
+The supplemental workflow runs `TERTIARY_REVIEW` automatically, even with an empty panel. Start with `tertiary_review.md` for the call-quality checks and shortlists. The machine-readable counts are in `tertiary_review.json`. All four outputs are included in `deeper_provenance.json`.
+
+* `ranked_variants.tsv` has one row per matched GRCh38 chromosome, position, REF and ALT. It keeps unmatched gene annotations blank and merges duplicate records. It includes the genotype, classification, conditions, molecular consequence, ClinVar IDs, gnomAD data, copy model, strand warnings, ACMG screening tags, runs of homozygosity and same-gene pair statuses.
+* `ranked_genes.tsv` has one row per annotated gene with a link by row number to its best allele. Counts use distinct alleles. A multi-gene allele contributes to each annotation, so summing gene counts can double count it. Coverage is blank for genes outside the coverage analysis. A covered position alone does not establish sensitivity to an allele.
+
+Review order starts with direct pathogenic or likely pathogenic (P/LP) classifications, then conflicting, uncertain, risk, drug response, other, included-only, somatic-only and benign annotations. Conflicting records or mixed P/LP and benign or uncertain classifications go into the conflicting group. Within a group, higher [ClinVar review stars](https://www.ncbi.nlm.nih.gov/clinvar/docs/review_status/), a single gene annotation and membership in the supplied panel take precedence, in that order. Missing stars sort after zero. Gene priority uses the best allele and the gene's own panel membership. More probes give no advantage. Equal `priority_group` values within a table indicate ties. The unique `rank` column orders ties by genomic location or gene symbol for reproducibility.
+
+This is a review heuristic. It cannot estimate personal risk, validate a genotype or establish a diagnosis. The review flags every P/LP call for confirmation and highlights diploid two-copy calls with gnomAD PASS frequency below 0.1% and zero reference homozygotes. The threshold is a QC heuristic. Missing or filtered frequencies, copy count, pair status and ROH overlap never raise priority. Pair statuses come from the single-sample screen. Check any separate family results for phase evidence. [Array validation research](https://pubmed.ncbi.nlm.nih.gov/33589468/) illustrates why rare calls need independent verification.
 
 ## Optional AI
 

@@ -10,7 +10,7 @@ mkdir -p "$d/code"/{tests,scripts,panels,ai} "$d/run"
 cp main.nf deeper_analysis.nf nextflow.config deeper_nextflow.config "$d/code/"
 cp tests/{chain.sh,synthetic.py} "$d/code/tests/"
 cp ai/isolation.py "$d/code/ai/"
-cp scripts/{acmg_sf_tag,analyze_compound_hets,annotate_clinvar,assay_coverage,clinvar_delta,convert_to_vcf,rare_call_qc,record_provenance,roh_upd,sex_check,trio_analysis,validate_build,rank_neurodevelopment}.py scripts/assay_coverage_context.md "$d/code/scripts/"
+cp scripts/{acmg_sf_tag,analyze_compound_hets,annotate_clinvar,assay_coverage,clinvar_delta,convert_to_vcf,rare_call_qc,tertiary_review,record_provenance,roh_upd,sex_check,trio_analysis,validate_build,rank_neurodevelopment}.py scripts/assay_coverage_context.md "$d/code/scripts/"
 cp panels/evidence.json "$d/code/panels/"
 docker run --rm --pull=never --network=none --read-only --log-driver=none \
     --cap-drop=ALL --security-opt=no-new-privileges --user "$(id -u):$(id -g)" \

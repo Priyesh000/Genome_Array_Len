@@ -60,6 +60,8 @@
 !/scripts/test_setup_pharmcat.py
 !/scripts/test_sex_check.py
 !/scripts/test_trio_analysis.py
+!/scripts/tertiary_review.py
+!/scripts/test_tertiary_review.py
 !/scripts/trio_analysis.py
 !/scripts/validate_build.py
 !/tests/deeper_smoke.sh

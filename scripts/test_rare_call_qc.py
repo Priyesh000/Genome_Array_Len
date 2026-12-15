@@ -58,6 +58,21 @@ class RareCallQcTest(unittest.TestCase):
         self.assertTrue((self.root / "rare_call_qc.md").read_text().startswith("# Rare-call"))
         json.loads((self.root / "rare_call_qc.json").read_text())
 
+    def test_empty_match_table_and_reference_mismatch(self):
+        (self.root / "raw.txt").write_text("rs1\t1\t10\tAG\n")
+        with gzip.open(self.root / "gnomad.tsv.gz", "wt") as handle:
+            handle.write(GNOMAD_HEADER + "chr1\t10\tC\tG\tfound\tPASS\t1\t100\t0.01\t0\t1\t50\t0.02\t.\n")
+        matches = self.root / "matches.tsv"
+        args = self.root / "raw.txt", self.root / "gnomad.tsv.gz", matches, self.root, "unknown"
+        matches.write_text(MATCH_HEADER)
+        self.assertEqual(run(*args)["plp_sites"], [])
+        lines = (self.root / "rare_call_qc_sites.tsv").read_text().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertIn("gnomad_af", lines[0])
+        matches.write_text(MATCH_HEADER + "chr1\t10\tA\tG\t0/1\tTEST:1\tbenign\t1\n")
+        with self.assertRaisesRegex(ValueError, "REF mismatch"):
+            run(*args)
+
     def test_par_and_sex_models(self):
         self.assertEqual(region("chrX", 100_000, "male"), "diploid")
         self.assertEqual(region("chrX", 12_000_000, "male"), "hemizygous")
